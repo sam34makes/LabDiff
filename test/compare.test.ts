@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { compare } from '../src/compare.ts'
+import { redact } from '../src/export.ts'
 import { InputError } from '../src/parse.ts'
 import type { Report, Resource } from '../src/types.ts'
 
@@ -122,6 +123,75 @@ test('false, missing data and a changed result datatype have different meanings'
   assert.deepEqual(changes(compareResult({ valueInteger: 0 }, {})), [
     ['value', 'removed', 'valueInteger'],
   ])
+})
+
+const masked = {
+  extension: [
+    {
+      url: 'http://hl7.org/fhir/StructureDefinition/data-absent-reason',
+      valueCode: 'masked',
+    },
+  ],
+}
+
+test('primitive result metadata survives as its own element even without a value', () => {
+  for (const key of ['_valueString', '_valueBoolean', '_valueTime', '_valueInteger', '_valueDateTime']) {
+    const source = { [key]: masked }
+    assert.equal(compareResult(source, source).outcome, 'unchanged')
+    assert.deepEqual(changes(compareResult(source, {})), [['extension', 'removed', key]])
+  }
+  const component = { code: { text: 'Example' }, valueBoolean: false }
+  const before = { component: [{ _valueBoolean: { id: 'metadata' }, ...component }] }
+  assert.deepEqual(changes(compareResult(before, { component: [component] })), [
+    ['extension', 'removed', 'component[0]._valueBoolean'],
+  ])
+})
+
+test('time metadata and literal order references compare independently on both resource types', () => {
+  const order = { basedOn: [{ reference: 'ServiceRequest/order' }] }
+  const moved = { basedOn: [{ reference: 'ServiceRequest/moved' }] }
+  const source = bundle(observation('lab', { ...order, _effectiveInstant: masked }), {
+    ...panel('lab'),
+    ...order,
+    _effectiveDateTime: masked,
+    _issued: masked,
+  })
+  const target = bundle(observation('lab', moved), panel('lab'))
+  assert.deepEqual(changes(compare(source, target)), [
+    ['basedOn', 'changed', 'basedOn'],
+    ['extension', 'removed', '_effectiveInstant'],
+    ['basedOn', 'removed', 'basedOn'],
+    ['extension', 'removed', '_effectiveDateTime'],
+    ['extension', 'removed', '_issued'],
+  ])
+  const when = { effectiveDateTime: '2021-01-01' }
+  const withMetadata = { ...when, _effectiveDateTime: { id: 'example' } }
+  assert.deepEqual(changes(compareResult(when, withMetadata)), [
+    ['extension', 'added', '_effectiveDateTime'],
+  ])
+})
+
+test('metadata and order references validate shapes and cannot expose private keys in output', () => {
+  for (const invalid of [
+    { _valueInteger: masked, valueString: 'conflict' },
+    { effectivePeriod: { start: '2021' }, _effectiveDateTime: masked },
+    { _valueString: { extension: 'wrong shape' } },
+    { basedOn: { reference: 'ServiceRequest/id' } },
+    { _valuePRIVATE: masked },
+    { _effectivePRIVATE: masked },
+  ]) {
+    assert.throws(
+      () => compareResult(invalid, {}),
+      (e) => e instanceof InputError && !e.message.includes('PRIVATE'),
+    )
+  }
+  const source = {
+    _valueString: { extension: [{ url: 'urn:PRIVATE', valueString: 'PRIVATE', PRIVATE: true }] },
+    basedOn: [{ reference: 'ServiceRequest/PRIVATE' }],
+  }
+  const report = redact(compareResult(source, {}))
+  assert.equal(report.findings.length, 2)
+  assert.doesNotMatch(JSON.stringify(report), /PRIVATE/)
 })
 
 test('context comparisons ignore coding and range ordering, while retaining multiplicity and applicability', () => {

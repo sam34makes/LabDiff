@@ -1,4 +1,4 @@
-import { Decimal } from './parse.ts'
+import { Decimal, resultMetadataKeys } from './parse.ts'
 import type { Kind, Resource } from './types.ts'
 
 export type Change = {
@@ -163,7 +163,22 @@ function quantity(a: Resource, b: Resource, prefix: string, emit: Emit) {
   }
 }
 
+function metadata(a: Resource, b: Resource, prefix: string, keys: readonly string[], emit: Emit) {
+  for (const key of keys) {
+    difference(
+      prefix + key,
+      a[key],
+      b[key],
+      emit,
+      'extension',
+      key.startsWith('_value') ? 'Result metadata' : 'Time metadata',
+      'FHIR primitive metadata can explain a missing value. Check the extensions even when the value itself is unchanged.',
+    )
+  }
+}
+
 function result(a: Resource, b: Resource, prefix: string, emit: Emit) {
+  metadata(a, b, prefix, resultMetadataKeys, emit)
   const left = Object.keys(a).find((key) => key.startsWith('value'))
   const right = Object.keys(b).find((key) => key.startsWith('value'))
   if (left === 'valueQuantity' && right === left) {
@@ -285,6 +300,7 @@ export function inspectFields(a: Resource, b: Resource, emit: Emit) {
   const observation = a.resourceType === 'Observation'
   const common = [
     'identifier',
+    'basedOn',
     'status',
     'code',
     'subject',
@@ -323,6 +339,10 @@ export function inspectFields(a: Resource, b: Resource, emit: Emit) {
       'Check this field against the source snapshot. Intentional edits and changes to literal references outside the result graph can also appear here.',
     )
   }
+  const times = observation
+    ? ['_effectiveDateTime', '_effectiveInstant', '_issued']
+    : ['_effectiveDateTime', '_issued']
+  metadata(a, b, '', times, emit)
   if (observation) {
     result(a, b, '', emit)
     components(a, b, emit)

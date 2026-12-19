@@ -176,7 +176,7 @@ function draw() {
 function details(f: Finding) {
   const box = el('detail')
   box.replaceChildren(
-    node('div', f.label, 'finding-label'),
+    node('div', f.loinc ? f.label + ' · LOINC ' + f.loinc : f.label, 'finding-label'),
     node('h3', f.title),
     node('p', f.resourceType + '.' + f.path, 'path'),
   )
@@ -209,17 +209,28 @@ function details(f: Finding) {
 function move(delta: number) {
   current += delta
   draw()
-  if (matchMedia('(min-width:821px)').matches || Math.abs(delta) > 1) {
+  if (matchMedia('(min-width:821px)').matches) {
     document.querySelector('.row[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
   }
 }
 button('prev').onclick = () => move(-1)
 button('next').onclick = () => move(1)
-button('pageNext').onclick = () => move(pageSize - (current % pageSize))
-button('pagePrev').onclick = () => move(-pageSize - (current % pageSize))
+function changePage(direction: 1 | -1) {
+  current = (Math.floor(current / pageSize) + direction) * pageSize
+  draw()
+  const first = document.querySelector<HTMLButtonElement>('.row')
+  first?.focus({ preventScroll: true })
+  first?.scrollIntoView({ block: 'center' })
+}
+button('pageNext').onclick = () => changePage(1)
+button('pagePrev').onclick = () => changePage(-1)
 filter.onchange = applyFilter
 query.oninput = applyFilter
-button('clear').onclick = reset
+button('clear').onclick = () => {
+  reset()
+  const control = el('search').hidden ? filter : query
+  control.focus()
+}
 button('searchButton').onclick = () => {
   const hidden = (el('search').hidden = !el('search').hidden)
   button('searchButton').setAttribute('aria-expanded', String(!hidden))

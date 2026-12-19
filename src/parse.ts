@@ -170,6 +170,7 @@ const coding = fields({
 const concept = fields({ coding: list(coding), text: string })
 const identifier = fields({ system: string, value: string, use: string, type: concept, period })
 const reference = fields({ reference: string, identifier, type: string, display: string })
+const primitiveMetadata = fields({ id: string, extension: list(fields({ url: string }, ['url'])) })
 const quantity = fields({
   value: decimal,
   comparator: string,
@@ -194,6 +195,11 @@ const choices: Fields = {
   valueInteger: integer,
   valueTime: string,
   valueDateTime: string,
+  _valueString: primitiveMetadata,
+  _valueBoolean: primitiveMetadata,
+  _valueInteger: primitiveMetadata,
+  _valueTime: primitiveMetadata,
+  _valueDateTime: primitiveMetadata,
   valuePeriod: period,
   valueRange: range,
   valueRatio: fields({ numerator: quantity, denominator: quantity }),
@@ -207,18 +213,24 @@ const choices: Fields = {
     upperLimit: decimal,
   }),
 }
+// Comparison paths come from this fixed schema, never keys supplied by a bundle.
+export const resultMetadataKeys = Object.freeze(
+  Object.keys(choices).filter((key) => key.startsWith('_')),
+)
 
 function choice(obj: Resource, path: string, prefix: string, options: Fields): boolean {
-  let found = false
+  let found: string | undefined
   for (const key of Object.keys(obj)) {
-    if (!key.startsWith(prefix)) continue
+    // A primitive and its metadata are one choice. Either can appear alone.
+    const name = key.startsWith('_') ? key.slice(1) : key
+    if (!name.startsWith(prefix)) continue
     // Only use known field names in diagnostics.
     const field = `${path}.${prefix}[x]`
-    if (found || !Object.hasOwn(options, key)) malformed(field)
+    if ((found && found !== name) || !Object.hasOwn(options, key)) malformed(field)
     options[key](obj[key], `${path}.${key}`)
-    found = true
+    found = name
   }
-  return found
+  return found !== undefined
 }
 
 const resultFields = fields(
@@ -242,17 +254,28 @@ const common = fields(
     id: string,
     status: string,
     identifier: list(identifier),
+    basedOn: list(reference),
     subject: reference,
     implicitRules: string,
     issued: string,
+    _issued: primitiveMetadata,
     category: list(concept),
     encounter: reference,
     performer: list(reference),
   },
   ['status'],
 )
-const effective = { effectiveDateTime: string, effectivePeriod: period }
-const observationEffective = { ...effective, effectiveInstant: string, effectiveTiming: object }
+const effective = {
+  effectiveDateTime: string,
+  _effectiveDateTime: primitiveMetadata,
+  effectivePeriod: period,
+}
+const observationEffective = {
+  ...effective,
+  effectiveInstant: string,
+  _effectiveInstant: primitiveMetadata,
+  effectiveTiming: object,
+}
 const observation = fields({
   component: list(result),
   focus: list(reference),

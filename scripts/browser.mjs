@@ -24,6 +24,7 @@ try {
 
   assert.equal(await get('.row').count(), 5)
   assert.equal(await text('#matched'), '8')
+  assert.match(await text('.finding-label'), /LOINC 1988-5/)
   assert.match(await text('.source'), /< 0\.50 mg\/L/)
   assert.equal(await text('.export'), '0.50 mg/L')
   for (const width of [320, 375, 580, 640, 820, 830, 1024, 1440]) {
@@ -52,6 +53,7 @@ try {
   assert.equal(await text('.source'), '0.90')
   await get('#query').fill('Nonexistent')
   await click('#clear')
+  assert.ok(await get('#query').evaluate((node) => node === document.activeElement))
   assert.equal(await get('.row').count(), 5)
   const [download] = await Promise.all([page.waitForEvent('download'), click('#download')])
   const exported = await readFile(await download.path(), 'utf8')
@@ -109,7 +111,13 @@ try {
   assert.equal(await text('#unresolved'), '2')
   assert.equal(await get('#list b').count(), 0)
   assert.equal(await get('.row').count(), 12)
+  await get('.row').last().click()
   await click('#pageNext')
+  assert.ok(
+    await get('.row')
+      .first()
+      .evaluate((node) => node === document.activeElement),
+  )
   assert.equal(await get('.row').count(), 3)
   await get('.row').last().click()
   assert.equal(await text('#detail h3'), 'Identity unresolved')

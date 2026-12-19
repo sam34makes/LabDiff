@@ -88,7 +88,7 @@
       </div>
       <p class="hint">UTF-8 · 5 MiB and 5,000 entries per file. Use synthetic data only.</p>
       <p id="error" role="alert" hidden></p>
-      <div class="actions"><button id="cancel">Cancel</button><button id="run" class="primary" disabled>Compare bundles <i data-icon="arrow"></i></button></div>
+      <div class="actions"><button id="cancel">Cancel</button><button id="run" class="primary" disabled>Compare bundles</button></div>
     </div>
     <div class="content" id="samples" hidden>
       <p>Each example replaces the current report with a synthetic comparison.</p>
@@ -104,7 +104,7 @@
       <h3>How to read the report</h3>
       <p>Entry indexes start at zero. Removed and added mean a field, link or resource appears on only one side. A change may be intentional. Unchanged covers only the fields checked. This tool cannot validate a FHIR profile, an equivalent unit conversion or a medical decision.</p>
       <h3>Data handling</h3>
-      <p>Comparison runs in this page, with no network calls or application storage. Reload to clear your report. JSON downloads omit input values, identifiers, labels and filenames. They keep counts, rule descriptions, field paths and entry indexes. Treat downloads as potentially sensitive.</p>
+      <p>When you visit the hosted page, the host receives the page request. LabDiff compares your files in the browser without uploading them or saving them in application storage. Reload to clear your report. JSON downloads omit input values, identifiers, labels and filenames. They keep counts, rule descriptions, field paths and entry indexes. Treat downloads as potentially sensitive.</p>
     </div>
   </dialog>
   <noscript>Enable JavaScript to compare synthetic bundles locally.</noscript>

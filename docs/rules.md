@@ -15,11 +15,13 @@ A shared business identifier permits changed IDs and full URLs. Remaining identi
 
 | Area | Checks |
 | --- | --- |
-| Both resource types | Identifier collection, status, code, subject, category, effective date/time or period, issued time, specimen, encounter, performer, implicit rules, top-level extensions and modifier extensions |
+| Both resource types | Identifier collection, order references (`basedOn`), status, code, subject, category, effective date/time or period, issued time, specimen, encounter, performer, implicit rules, top-level extensions and modifier extensions |
 | Observation | Result datatype and value, reason for absence, interpretation, reference ranges, components, effective instant or timing, body site, method, device, note, derived-from references and focus |
 | Quantity values | Number, comparator, unit display, unit code, system, extensions and primitive metadata on those fields |
 | DiagnosticReport | Conclusion, conclusion codes, presented forms and result links |
 | Panel membership | Observation members and report results pointing to observations |
+
+FHIR JSON can hold a primitive's extensions in a separate object, even when the primitive has no value. LabDiff checks `_valueString`, `_valueBoolean`, `_valueInteger`, `_valueTime` and `_valueDateTime` on observations and their components. It also checks `_effectiveDateTime` and `_issued` on both resource types and `_effectiveInstant` on observations. A lost extension explaining that a result was masked produces a finding even when both snapshots omit the result itself.
 
 Decimal equality uses the written tokens. For direct `valueQuantity.value` fields LabDiff also compares coefficient and exponent without floating-point rounding. Numerically equal spellings such as `0.90` and `0.9` produce a `precision` finding. This category includes exponent notation and signed zero. An exponent token longer than eight characters falls back to a general value change. Numbers in reference ranges, ratios and other nested values are compared as part of the complete structure.
 
@@ -36,7 +38,7 @@ For matched reports and panels, resolve each `DiagnosticReport.result` and `Obse
 - An identifier-only reference requires a unique business key. When both forms are supplied, they must independently resolve to the same observation.
 - Conditional, contained and version-specific references are unsupported. Any unresolvable target marks that set of links unresolved and suppresses speculative additions and removals for the set. Other fields still compare.
 
-Only the target identities and counts are checked for these links. Display strings and link metadata are outside coverage. Other reference fields, including subject and specimen, compare literally. Changes to their IDs can trigger findings even when they refer to the same entity.
+Only the target identities and counts are checked for these links. Display strings and link metadata are outside coverage. Other reference fields, including `basedOn`, subject and specimen, compare literally. Changes to their IDs can trigger findings even when they refer to the same entity. LabDiff does not retrieve the referenced orders.
 
 ## Reading the report
 
