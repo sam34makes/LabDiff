@@ -1,0 +1,462 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/817",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "817",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-004"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2951-2"
+            }
+          ],
+          "text": "Sodium"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 140,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        }
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/851",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "851",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-001"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1988-5"
+            }
+          ],
+          "text": "C-reactive protein"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 0.50,
+          "unit": "mg/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/L"
+        },
+        "referenceRange": [
+          {
+            "high": {
+              "value": 5,
+              "unit": "mg/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/836",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "836",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-007"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "3094-0"
+            }
+          ],
+          "text": "Urea nitrogen"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 14,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 7,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 20,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/803",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "803",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-003"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0"
+            }
+          ],
+          "text": "Creatinine"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 0.9,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.6,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.2,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/837",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "837",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-002"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2345-7"
+            }
+          ],
+          "text": "Glucose"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 92,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 70,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 99,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/875",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "875",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-006"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2075-0"
+            }
+          ],
+          "text": "Chloride"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 104,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 98,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 107,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/Observation/874",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "874",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "LAB-005"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2823-3"
+            }
+          ],
+          "text": "Potassium"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "valueQuantity": {
+          "value": 4.1,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 3.5,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 5.1,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://target.example.org/fhir/DiagnosticReport/911",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "911",
+        "identifier": [
+          {
+            "system": "https://lab.example.org/identifiers",
+            "value": "RPT-001"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2"
+            }
+          ],
+          "text": "Laboratory report"
+        },
+        "subject": {
+          "reference": "Patient/demo"
+        },
+        "effectiveDateTime": "2025-04-15T08:30:00Z",
+        "issued": "2025-04-15T10:00:00Z",
+        "result": [
+          {
+            "reference": "Observation/851"
+          },
+          {
+            "reference": "Observation/837"
+          },
+          {
+            "reference": "Observation/803"
+          },
+          {
+            "reference": "Observation/817"
+          },
+          {
+            "reference": "Observation/874"
+          },
+          {
+            "reference": "Observation/875"
+          }
+        ]
+      }
+    }
+  ]
+}

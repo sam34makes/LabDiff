@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+.env*
+.DS_Store
+*.log
+*.json
+!tsconfig.json
+!package*.json
+!examples/*.json
+
+fhir.schema.json.zip

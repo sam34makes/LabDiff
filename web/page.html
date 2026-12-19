@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabDiff · FHIR R4 comparison</title>
+  <link rel="icon" href="data:,">
+  <style>__CSS__</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="10" fill="#264de3"/>
+          <path d="M7.5 14 18 7.5 28.5 14 18 20.5Z" fill="#fff"/>
+          <path d="m8 18 10 6 10-6M8 22.5l10 6 10-6" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>LabDiff
+      </div>
+      <span class="standard">FHIR R4</span>
+      <div class="push"></div>
+      <span class="local"><i data-icon="shield"></i> Runs locally</span>
+      <!--download-->
+      <button id="guide" class="flat"><i data-icon="book"></i> Guide</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Comparison report</h1><p>Review how lab results changed between FHIR bundles.</p></div>
+      <div class="actions">
+        <button id="download" title="Download findings without input values or filenames"><i data-icon="download"></i> Export JSON</button>
+        <button id="start" class="primary"><i data-icon="plus"></i> New comparison</button>
+      </div>
+    </div>
+    <section class="summary pane" aria-label="Compared bundles">
+      <div class="file"><div class="fileicon"><i data-icon="file"></i></div><div><span class="small">Source bundle</span><strong id="source"></strong></div></div>
+      <div class="arr"><i data-icon="arrow"></i></div>
+      <div class="file"><div class="fileicon target"><i data-icon="file"></i></div><div><span class="small">Export bundle</span><strong id="target"></strong></div></div>
+      <div class="metric"><span class="small">Matched</span><strong id="matched"></strong></div>
+      <div class="metric"><span class="small">Unchanged</span><strong id="unchanged"></strong></div>
+      <div class="metric"><span class="small">Unresolved</span><strong id="unresolved"></strong></div>
+    </section>
+    <div class="meta">
+      <span id="demo"><i data-icon="flask"></i> Synthetic example</span><span id="scope"></span>
+      <button id="examples" class="link">Load example <i data-icon="down"></i></button>
+    </div>
+    <div id="warning" role="status" hidden></div>
+    <div class="workspace">
+      <section class="pane findings" aria-label="Findings">
+        <div class="toolbar">
+          <h2>Findings</h2><span class="count" id="total"></span>
+          <div class="push"></div>
+          <button class="square flat" id="searchButton" aria-label="Search findings" aria-expanded="false" aria-controls="search" title="Search findings"><i data-icon="search"></i></button>
+          <div class="select"><select id="filter" aria-label="Filter by change">
+            <option value="">All changes</option>
+            <option value="removed">Removed</option><option value="changed">Changed</option>
+            <option value="added">Added</option><option value="unresolved">Unresolved</option>
+          </select><i data-icon="down"></i></div>
+        </div>
+        <div id="search" hidden><input type="search" id="query" aria-label="Search findings" placeholder="Search result, code or field…" autocomplete="off" spellcheck="false"></div>
+        <div class="columns" aria-hidden="true"><span>Resource</span><span>Field</span><span>Change</span></div>
+        <div id="list"></div>
+        <div id="empty" class="empty" hidden><strong></strong><p></p><button class="link" id="clear">Clear filters</button></div>
+        <div id="page" hidden><button class="square" id="pagePrev" aria-label="Previous page"><i data-icon="left"></i></button><span></span><button class="square" id="pageNext" aria-label="Next page"><i data-icon="right"></i></button></div>
+      </section>
+      <section class="pane inspector" aria-labelledby="inspectorTitle">
+        <div class="toolbar">
+          <h2 id="inspectorTitle" tabindex="-1">Finding details</h2>
+          <div class="push"></div>
+          <span id="position"></span>
+          <button class="square" id="prev" aria-label="Previous finding"><i data-icon="left"></i></button>
+          <button class="square" id="next" aria-label="Next finding"><i data-icon="right"></i></button>
+        </div>
+        <div id="detail" aria-live="polite"></div>
+      </section>
+    </div>
+    <footer><span>LabDiff · v0.1.0</span><span>For software testing with synthetic data only. No clinical validation.</span></footer>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modalHeading">
+    <div class="toolbar"><h2 id="modalHeading"></h2><div class="push"></div><button class="square flat" id="close" aria-label="Close dialog"><i data-icon="x"></i></button></div>
+    <div class="content" id="compareForm" hidden>
+      <p>Choose two snapshots of the same synthetic case. Use the original FHIR R4 JSON files to preserve decimal precision.</p>
+      <div class="uploads">
+        <label id="slot0"><i data-icon="upload"></i>Source bundle<span>Choose file or drop here</span><input aria-label="Source bundle" type="file" accept=".json,application/json,application/fhir+json"></label>
+        <label id="slot1"><i data-icon="upload"></i>Export bundle<span>Choose file or drop here</span><input aria-label="Export bundle" type="file" accept=".json,application/json,application/fhir+json"></label>
+      </div>
+      <p class="hint">UTF-8 · 5 MiB and 5,000 entries per file. Use synthetic data only.</p>
+      <p id="error" role="alert" hidden></p>
+      <div class="actions"><button id="cancel">Cancel</button><button id="run" class="primary" disabled>Compare bundles <i data-icon="arrow"></i></button></div>
+    </div>
+    <div class="content" id="samples" hidden>
+      <p>Each example replaces the current report with a synthetic comparison.</p>
+      <button class="sample" id="changes"><strong>Five export changes</strong><span>Look for a missing comparator, a unit code change, lost precision, a dropped range and a broken report link.</span></button>
+      <button class="sample" id="rekeyed"><strong>Rewritten IDs only</strong><span>Check the same eight resources after their IDs, order and local references change.</span></button>
+    </div>
+    <div class="content" id="help" hidden>
+      <h3>Compare the same snapshot</h3>
+      <p>Use this tool to regression-test a FHIR R4 interface. Start with an example or load two synthetic Bundle files. Select a row to inspect the field, its location and the values on each side.</p>
+      <h3>What counts as a change?</h3>
+      <p>LabDiff checks selected fields on Observation and DiagnosticReport resources, including non-lab observations. It preserves decimal spelling and follows result and panel links within each bundle. Other resource types are skipped.</p>
+      <p>Resources match by type and a unique identifier system and value. A logical ID can match when neither resource has a usable business identifier and the full URLs agree or are both absent. Missing IDs, ambiguous matches and unresolved links need manual review.</p>
+      <h3>How to read the report</h3>
+      <p>Entry indexes start at zero. Removed and added mean a field, link or resource appears on only one side. A change may be intentional. Unchanged covers only the fields checked. This tool cannot validate a FHIR profile, an equivalent unit conversion or a medical decision.</p>
+      <h3>Data handling</h3>
+      <p>Comparison runs in this page, with no network calls or application storage. Reload to clear your report. JSON downloads omit input values, identifiers, labels and filenames. They keep counts, rule descriptions, field paths and entry indexes. Treat downloads as potentially sensitive.</p>
+    </div>
+  </dialog>
+  <noscript>Enable JavaScript to compare synthetic bundles locally.</noscript>
+  <script>__SCRIPT__</script>
+</body>
+</html>

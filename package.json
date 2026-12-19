@@ -1,0 +1,26 @@
+{
+  "name": "fhir-lab-diff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline regression checks for FHIR R4 laboratory exports",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "verify": "npm run check && npm test && npm run build && git diff --exit-code -- labdiff.html",
+    "demo": "node src/cli.ts examples/before.json examples/after.json",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "@types/node": "22.20.8",
+    "axe-core": "4.11.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.0",
+    "typescript": "5.9.3"
+  }
+}
