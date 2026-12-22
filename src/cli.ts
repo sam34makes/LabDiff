@@ -53,6 +53,7 @@ function format(report: ReturnType<typeof redact>): string {
     `Compared resources: ${s.before} before, ${s.after} after, ${s.matched} matched, ${s.unchanged} unchanged`,
     `Ignored resources: ${s.ignoredBefore} before, ${s.ignoredAfter} after`,
     `Findings: ${s.findings} (${s.unresolved} unresolved)`,
+    `Unchecked differences: ${s.uncheckedDifferences} top-level fields outside coverage`,
   ]
   for (const f of report.findings) {
     const indexes = `before ${f.beforeIndex ?? '-'}, after ${f.afterIndex ?? '-'}`

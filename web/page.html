@@ -102,7 +102,7 @@
       <p>LabDiff checks selected fields on Observation and DiagnosticReport resources, including non-lab observations. It preserves decimal spelling and follows result and panel links within each bundle. Other resource types are skipped.</p>
       <p>Resources match by type and a unique identifier system and value. A logical ID can match when neither resource has a usable business identifier and the full URLs agree or are both absent. Missing IDs, ambiguous matches and unresolved links need manual review.</p>
       <h3>How to read the report</h3>
-      <p>Entry indexes start at zero. Removed and added mean a field, link or resource appears on only one side. A change may be intentional. Unchanged covers only the fields checked. This tool cannot validate a FHIR profile, an equivalent unit conversion or a medical decision.</p>
+      <p>Entry indexes start at zero. Removed and added mean a field, link or resource appears on only one side. A change may be intentional. Unchanged covers only the fields checked. Differences in other top-level fields of matched resources are counted without naming them. This tool cannot validate a FHIR profile, an equivalent unit conversion or a medical decision.</p>
       <h3>Data handling</h3>
       <p>When you visit the hosted page, the host receives the page request. LabDiff compares your files in the browser without uploading them or saving them in application storage. Reload to clear your report. JSON downloads omit input values, identifiers, labels and filenames. They keep counts, rule descriptions, field paths and entry indexes. Treat downloads as potentially sensitive.</p>
     </div>

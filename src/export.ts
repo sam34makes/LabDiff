@@ -16,6 +16,7 @@ export function redact(report: Report) {
       unchanged: summary.unchanged,
       findings: summary.findings,
       unresolved: summary.unresolved,
+      uncheckedDifferences: summary.uncheckedDifferences,
     },
     findings: findings.map((finding) => ({
       kind: finding.kind,

@@ -296,7 +296,8 @@ function components(a: Resource, b: Resource, emit: Emit) {
   }
 }
 
-export function inspectFields(a: Resource, b: Resource, emit: Emit) {
+/** Emit differences in covered fields. Return how many other top-level fields differ. */
+export function inspectFields(a: Resource, b: Resource, emit: Emit): number {
   const observation = a.resourceType === 'Observation'
   const common = [
     'identifier',
@@ -347,4 +348,21 @@ export function inspectFields(a: Resource, b: Resource, emit: Emit) {
     result(a, b, '', emit)
     components(a, b, emit)
   }
+  // Logical IDs may be rewritten. Links are compared separately in compare.ts.
+  const covered = new Set([
+    'resourceType',
+    'id',
+    ...common,
+    ...extra,
+    ...times,
+    ...(observation
+      ? ['dataAbsentReason', 'referenceRange', 'interpretation', 'component', 'hasMember']
+      : ['result']),
+  ])
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
+    (key) =>
+      !covered.has(key) &&
+      !(observation && /^_?value/.test(key)) &&
+      canonical(a[key], key) !== canonical(b[key], key),
+  ).length
 }
