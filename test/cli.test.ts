@@ -46,6 +46,7 @@ test('redaction allowlists fields even when future report extensions include dat
       unchanged: 0,
       findings: 1,
       unresolved: 0,
+      uncheckedDifferences: 0,
     },
     findings: [
       {
@@ -95,6 +96,7 @@ test('CLI reports no changes for rekeying and five findings for the regression f
     ])
   }
   assert.match(run(1, before, after).stdout, /Findings: 5/)
+  assert.match(run(1, before, after).stdout, /Unchecked differences: 0/)
 })
 
 test('text and JSON omit raw values, labels and filenames even for incomplete comparisons', (t) => {

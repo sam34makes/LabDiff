@@ -55,6 +55,7 @@ test('the published fixtures distinguish rekeying from five independent losses a
     unchanged: 3,
     findings: 5,
     unresolved: 0,
+    uncheckedDifferences: 0,
   })
   assert.deepEqual(changes(changed), [
     ['comparator', 'removed', 'valueQuantity.comparator'],
@@ -370,6 +371,23 @@ test('focus, custom processing rules and extension changes are visible to the re
     report.findings.map((f) => f.path),
     ['implicitRules', 'extension', 'focus', 'component[0].extension'],
   )
+})
+
+test('differences outside coverage are counted without values or a changed outcome', () => {
+  const partOf = [{ reference: 'Procedure/PRIVATE' }]
+  const source = bundle(observation('a', { partOf }), panel('a'))
+  const target = bundle(observation('a'), { ...panel('a'), PRIVATE: true, media: [{ comment: 'x' }] })
+  const report = compare(source, target)
+  assert.equal(report.outcome, 'unchanged')
+  assert.equal(report.summary.findings, 0)
+  assert.equal(report.summary.uncheckedDifferences, 3)
+  assert.doesNotMatch(JSON.stringify(redact(report)), /PRIVATE|partOf|media/)
+  assert.equal(compare(source, source).summary.uncheckedDifferences, 0)
+
+  // Covered changes stay findings and are never counted twice.
+  const covered = compareResult({ valueInteger: 1, _issued: masked }, { valueString: '1' })
+  assert.equal(covered.summary.findings, 2)
+  assert.equal(covered.summary.uncheckedDifferences, 0)
 })
 
 test('incomplete comparisons take precedence over known changes and never report a pass', () => {

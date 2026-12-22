@@ -88,6 +88,18 @@ try {
   await get('#modal').waitFor({ state: 'hidden' })
   assert.equal(await text('#total'), '1')
   assert.equal(await text('#detail h3'), 'Subject changed')
+  assert.doesNotMatch(await text('#scope'), /Unchecked/)
+
+  await click('#start')
+  await setFile(0, before)
+  await setFile(1, before.replace('"status"', '"partOf": [{ "reference": "Procedure/demo" }], "status"'))
+  await click('#run')
+  await get('#modal').waitFor({ state: 'hidden' })
+  assert.equal(await text('#total'), '0')
+  assert.match(await text('#scope'), /Unchecked field differences: 1/)
+  assert.match(await text('#detail'), /outside coverage differ/)
+  await page.setViewportSize({ width: 320, height: 900 })
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
 
   await page.setViewportSize({ width: 375, height: 812 })
   const many = (changed) =>

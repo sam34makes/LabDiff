@@ -42,7 +42,7 @@ Only the target identities and counts are checked for these links. Display strin
 
 ## Reading the report
 
-The JSON export uses `schemaVersion: 1`. Its `summary` gives in-scope counts, skipped counts, matched pairs, unchanged pairs, total findings and unresolved findings. A pair with multiple differences contributes several findings. An unpaired resource is reported once, without inspecting its fields. A report is incomplete if any finding is unresolved.
+The JSON export uses `schemaVersion: 1`. Its `summary` gives in-scope counts, skipped counts, matched pairs, unchanged pairs, total findings, unresolved findings and unchecked differences. `uncheckedDifferences` counts the top-level fields outside the coverage above that differ within matched resources. Logical IDs are excluded because exports may rewrite them. The count never names a field or shows a value, and it does not affect the outcome or exit code. Nested fields outside coverage are not counted. A pair with multiple differences contributes several findings. An unpaired resource is reported once, without inspecting its fields. A report is incomplete if any finding is unresolved.
 
 Each finding gives `kind`, `rule`, a short title, explanation, resource type, field path and the two entry indexes. An absent side has a null index. Paths are relative to the resource. Component indexes identify the source position, or the export position for an addition. Components can move between snapshots. A path is a review aid, never an instruction to patch data.
 

@@ -80,6 +80,7 @@ export function compare(beforeText: string, afterText: string): Report {
   const inspectLinks = graph(left.items, right.items, matches)
   const findings: Finding[] = []
   let unchanged = 0
+  let uncheckedDifferences = 0
 
   function reporter(before?: Item, after?: Item): Emit {
     const item = (before ?? after)!
@@ -109,7 +110,7 @@ export function compare(beforeText: string, afterText: string): Report {
   for (const pair of matches.pairs) {
     const start = findings.length
     const emit = reporter(pair.before, pair.after)
-    inspectFields(pair.before.resource, pair.after.resource, emit)
+    uncheckedDifferences += inspectFields(pair.before.resource, pair.after.resource, emit)
     inspectLinks(pair, emit)
     if (findings.length === start) unchanged++
   }
@@ -150,6 +151,7 @@ export function compare(beforeText: string, afterText: string): Report {
       unchanged,
       findings: findings.length,
       unresolved,
+      uncheckedDifferences,
     },
     findings,
   }
