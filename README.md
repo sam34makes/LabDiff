@@ -60,7 +60,7 @@ The numbers, reference intervals and case are illustrative. No values here shoul
 - Decimal tokens are compared as written. Supply original JSON files. A separate parse and reserialization step can erase trailing zeros before LabDiff sees them.
 - Inputs are UTF-8 FHIR R4 `Bundle` objects with `entry` arrays. Limits per file are 5 MiB, 5,000 entries and 64 levels of nesting. The source must have at least one `Observation` or `DiagnosticReport`.
 - All resources of those two types are in scope, including non-laboratory observations. Other types count as skipped. Changes to patient records, arbitrary narrative and many profile-specific fields are outside coverage.
-- `unchanged` does not mean identical. Fields outside the [documented list](docs/rules.md#fields), such as `media`, `imagingStudy`, `resultsInterpreter` and `partOf`, are neither compared nor reported, so a change there still exits 0.
+- `unchanged` does not mean identical. Fields outside the [documented list](docs/rules.md#fields), such as `media`, `imagingStudy`, `resultsInterpreter` and `partOf`, are not compared. If one differs between matched resources, the report adds it to `uncheckedDifferences` without naming it, and the exit code stays the same. Check that count as well as the outcome.
 - Run a FHIR validator separately. LabDiff checks selected structures and differences. It performs no terminology lookup, unit conversion, clinical interpretation or network retrieval.
 
 ## Develop

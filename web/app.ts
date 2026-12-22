@@ -74,7 +74,8 @@ function show(data: Report, source: string, target: string, demo = false) {
     ' export resources in scope' +
     (s.ignoredBefore || s.ignoredAfter
       ? ' · ' + s.ignoredBefore + ' source and ' + s.ignoredAfter + ' export entries skipped'
-      : '')
+      : '') +
+    (s.uncheckedDifferences ? ' · Unchecked field differences: ' + s.uncheckedDifferences : '')
   el('warning').hidden = !s.unresolved
   el('warning').textContent =
     'Incomplete comparison. Some identities or links could not be resolved. Review unresolved findings before relying on the counts.'
@@ -133,7 +134,9 @@ function draw() {
       : 'Try a different search or filter.'
     el('clear').hidden = clean
     el('detail').textContent = clean
-      ? 'Unchanged applies only to the fields checked. See the guide for coverage.'
+      ? report.summary.uncheckedDifferences
+        ? 'Some fields outside coverage differ. Compare the original files before relying on this result.'
+        : 'Unchanged applies only to the fields checked. See the guide for coverage.'
       : 'Select a finding to inspect its fields.'
     return
   }

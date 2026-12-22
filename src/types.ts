@@ -31,6 +31,7 @@ export type Summary = {
   unchanged: number
   findings: number
   unresolved: number
+  uncheckedDifferences: number
 }
 export type Report = {
   schemaVersion: 1
