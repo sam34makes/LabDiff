@@ -8,7 +8,9 @@
 
 ## Try the viewer
 
-Download the repository, extract it, and open **[labdiff.html](labdiff.html)** in a modern browser. The file includes the comparison engine, fonts and examples. It works offline with JavaScript enabled. GitHub's file viewer shows source code, so open your local copy.
+**[Open the live demo](https://sam34makes.github.io/LabDiff/labdiff.html)**. It runs entirely in your browser and sends nothing to a server.
+
+To work offline, download the repository, extract it, and open **[labdiff.html](labdiff.html)** in a modern browser. The file includes the comparison engine, fonts and examples, and needs JavaScript enabled.
 
 1. Select **C-reactive protein** to inspect what happened to the `<` sign.
 2. Select **Laboratory report** to see a link disappear while the observation remains in the bundle.
