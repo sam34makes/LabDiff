@@ -60,6 +60,7 @@ The numbers, reference intervals and case are illustrative. No values here shoul
 - Decimal tokens are compared as written. Supply original JSON files. A separate parse and reserialization step can erase trailing zeros before LabDiff sees them.
 - Inputs are UTF-8 FHIR R4 `Bundle` objects with `entry` arrays. Limits per file are 5 MiB, 5,000 entries and 64 levels of nesting. The source must have at least one `Observation` or `DiagnosticReport`.
 - All resources of those two types are in scope, including non-laboratory observations. Other types count as skipped. Changes to patient records, arbitrary narrative and many profile-specific fields are outside coverage.
+- `unchanged` does not mean identical. Fields outside the [documented list](docs/rules.md#fields), such as `media`, `imagingStudy`, `resultsInterpreter` and `partOf`, are neither compared nor reported, so a change there still exits 0.
 - Run a FHIR validator separately. LabDiff checks selected structures and differences. It performs no terminology lookup, unit conversion, clinical interpretation or network retrieval.
 
 ## Develop
@@ -73,5 +74,9 @@ npm run test:browser
 The browser suite uses installed Chromium or Google Chrome. Set `CHROME_PATH` to the browser executable if needed. The [testing guide](docs/testing.md) includes the independent HL7 example and fixture checks.
 
 Edit `src/` for the shared comparison engine and `web/` for the interface. Run `npm run build` to regenerate the self-contained HTML. Keep the synthetic decimals in `examples/` intact. Formatting these files with ordinary JSON tools can change the test.
+
+## Licence
+
+LabDiff is available under the [MIT licence](LICENSE).
 
 The viewer embeds [Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1, reproduced inside the HTML. Example codes use [LOINC](https://loinc.org/) and [UCUM](https://ucum.org/). LabDiff is an independent project.
