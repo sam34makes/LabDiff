@@ -22,6 +22,7 @@ const unordered = new Set([
   'conclusionCode',
   'category',
   'identifier',
+  'contained',
 ])
 function canonical(value: any, field = ''): string {
   if (value instanceof Decimal) return value.raw
@@ -340,6 +341,16 @@ export function inspectFields(a: Resource, b: Resource, emit: Emit): number {
       'Check this field against the source snapshot. Intentional edits and changes to literal references outside the result graph can also appear here.',
     )
   }
+  // A local reference such as "#p" stays the same when its target changes.
+  difference(
+    'contained',
+    a.contained,
+    b.contained,
+    emit,
+    'contained',
+    'Contained resources',
+    'Local references such as subject or specimen can point into this list. Check that the export still describes the same patient, specimen or other target.',
+  )
   const times = observation
     ? ['_effectiveDateTime', '_effectiveInstant', '_issued']
     : ['_effectiveDateTime', '_issued']
@@ -352,6 +363,7 @@ export function inspectFields(a: Resource, b: Resource, emit: Emit): number {
   const covered = new Set([
     'resourceType',
     'id',
+    'contained',
     ...common,
     ...extra,
     ...times,

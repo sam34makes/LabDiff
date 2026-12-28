@@ -4,7 +4,12 @@ import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const binary =
-  process.env.CHROME_PATH || ['/usr/bin/chromium', '/usr/bin/google-chrome'].find(existsSync)
+  process.env.CHROME_PATH ||
+  [
+    '/usr/bin/chromium',
+    '/usr/bin/google-chrome',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].find(existsSync)
 const browser = await chromium.launch({ executablePath: binary })
 try {
   const page = await browser.newPage({ offline: true })

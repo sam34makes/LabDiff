@@ -15,7 +15,7 @@ A shared business identifier permits changed IDs and full URLs. Remaining identi
 
 | Area | Checks |
 | --- | --- |
-| Both resource types | Identifier collection, order references (`basedOn`), status, code, subject, category, effective date/time or period, issued time, specimen, encounter, performer, implicit rules, top-level extensions and modifier extensions |
+| Both resource types | Identifier collection, order references (`basedOn`), status, code, subject, category, effective date/time or period, issued time, specimen, encounter, performer, implicit rules, top-level extensions and modifier extensions, contained resources |
 | Observation | Result datatype and value, reason for absence, interpretation, reference ranges, components, effective instant or timing, body site, method, device, note, derived-from references and focus |
 | Quantity values | Number, comparator, unit display, unit code, system, extensions and primitive metadata on those fields |
 | DiagnosticReport | Conclusion, conclusion codes, presented forms and result links |
@@ -23,11 +23,13 @@ A shared business identifier permits changed IDs and full URLs. Remaining identi
 
 FHIR JSON can hold a primitive's extensions in a separate object, even when the primitive has no value. LabDiff checks `_valueString`, `_valueBoolean`, `_valueInteger`, `_valueTime` and `_valueDateTime` on observations and their components. It also checks `_effectiveDateTime` and `_issued` on both resource types and `_effectiveInstant` on observations. A lost extension explaining that a result was masked produces a finding even when both snapshots omit the result itself.
 
+A [contained resource](https://hl7.org/fhir/R4/references.html#contained) is addressed inside its container by a local reference such as `#p`. That reference stays the same when the export swaps the patient or specimen behind it, so LabDiff compares the whole `contained` list. Any difference is one `contained` finding, including a rewritten contained ID.
+
 Decimal equality uses the written tokens. For direct `valueQuantity.value` fields LabDiff also compares coefficient and exponent without floating-point rounding. Numerically equal spellings such as `0.90` and `0.9` produce a `precision` finding. This category includes exponent notation and signed zero. An exponent token longer than eight characters falls back to a general value change. Numbers in reference ranges, ratios and other nested values are compared as part of the complete structure.
 
 Components pair by their sorted system and code tuples, or by the entire code object when tuples are unavailable. A code replacement can appear as a removal plus an addition. Repeated groups compare as multisets. If those groups differ, the group is unresolved. The tool avoids guessing which repetition changed.
 
-Object property order is ignored. Arrays named `coding`, `identifier`, `category`, `interpretation`, `referenceRange`, `appliesTo` and `conclusionCode` compare without order and preserve duplicates. Other arrays retain order unless a specific component or link rule applies. A change to a code's display text can therefore produce a finding even when the code is unchanged.
+Object property order is ignored. Arrays named `coding`, `identifier`, `category`, `interpretation`, `referenceRange`, `appliesTo`, `conclusionCode` and `contained` compare without order and preserve duplicates. Other arrays retain order unless a specific component or link rule applies. A change to a code's display text can therefore produce a finding even when the code is unchanged.
 
 ## Following links
 
@@ -36,7 +38,7 @@ For matched reports and panels, resolve each `DiagnosticReport.result` and `Obse
 - An absolute URI or URN must match one unique in-scope observation full URL.
 - A relative `Observation/id` resolves against the referring resource's REST base. In small fixtures without either full URL, a unique local logical ID suffices.
 - An identifier-only reference requires a unique business key. When both forms are supplied, they must independently resolve to the same observation.
-- Conditional, contained and version-specific references are unsupported. Any unresolvable target marks that set of links unresolved and suppresses speculative additions and removals for the set. Other fields still compare.
+- Conditional, contained and version-specific references are unsupported as result or member links. Any unresolvable target marks that set of links unresolved and suppresses speculative additions and removals for the set. Other fields still compare.
 
 Only the target identities and counts are checked for these links. Display strings and link metadata are outside coverage. Other reference fields, including `basedOn`, subject and specimen, compare literally. Changes to their IDs can trigger findings even when they refer to the same entity. LabDiff does not retrieve the referenced orders.
 
@@ -50,4 +52,6 @@ The inspector displays up to 500 characters of each ordinary value. Comparator c
 
 ## Boundaries
 
-The engine does not inspect bundle metadata, resource narratives, general `meta`, contained resources, every primitive extension or all R4 elements. It makes no claim about FHIR conformance, whether a code exists, whether two units are equivalent, or whether the underlying data is correct. It accepts some reduced test fixtures that a validator might reject. Use separate profile, terminology and clinical review where required.
+LabDiff reads only the entries in each file. A FHIR server may split a search result into [pages](https://hl7.org/fhir/R4/http.html#paging) joined by a `next` link. LabDiff neither follows that link nor warns about it, so two first pages can be `unchanged` while later results were never compared. Collect every page into one bundle first.
+
+The engine does not inspect bundle metadata, resource narratives, general `meta`, every primitive extension or all R4 elements. It makes no claim about FHIR conformance, whether a code exists, whether two units are equivalent, or whether the underlying data is correct. It accepts some reduced test fixtures that a validator might reject. Use separate profile, terminology and clinical review where required.

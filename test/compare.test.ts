@@ -373,6 +373,41 @@ test('focus, custom processing rules and extension changes are visible to the re
   )
 })
 
+test('a contained patient or specimen behind an unchanged local reference is compared', () => {
+  const patient = (value: string) => ({
+    subject: { reference: '#p' },
+    contained: [{ resourceType: 'Patient', id: 'p', identifier: [{ system: 'urn:test', value }] }],
+  })
+  const specimen = (text: string) => ({ resourceType: 'Specimen', id: 's', type: { text } })
+  const collected = (text: string) => ({
+    specimen: { reference: '#s' },
+    contained: [specimen(text)],
+  })
+  assert.deepEqual(changes(compareResult(patient('PRIVATE-1'), patient('PRIVATE-2'))), [
+    ['contained', 'changed', 'contained'],
+  ])
+  assert.deepEqual(changes(compareResult(collected('Serum'), collected('Urine'))), [
+    ['contained', 'changed', 'contained'],
+  ])
+  assert.deepEqual(
+    changes(compareResult(collected('Serum'), { specimen: { reference: '#s' } })),
+    [['contained', 'removed', 'contained']],
+  )
+  const onReport = (value: string) => bundle({ ...panel('a'), ...patient(value) }, observation('a'))
+  const report = compare(onReport('PRIVATE-1'), onReport('PRIVATE-2'))
+  assert.equal(report.outcome, 'differences')
+  assert.equal(report.summary.uncheckedDifferences, 0)
+  assert.equal(report.findings[0].resourceType, 'DiagnosticReport')
+  assert.doesNotMatch(JSON.stringify(redact(report)), /PRIVATE/)
+
+  // The list order carries no meaning because references use the contained id.
+  const both = [...patient('1').contained, specimen('Serum')]
+  assert.equal(
+    compareResult({ contained: both }, { contained: [...both].reverse() }).outcome,
+    'unchanged',
+  )
+})
+
 test('differences outside coverage are counted without values or a changed outcome', () => {
   const partOf = [{ reference: 'Procedure/PRIVATE' }]
   const source = bundle(observation('a', { partOf }), panel('a'))
